@@ -20,3 +20,5 @@ COPY 01_Predictive_Customer_Churn/models ./01_Predictive_Customer_Churn/models
 COPY 01_Predictive_Customer_Churn/data ./01_Predictive_Customer_Churn/data
 
 EXPOSE 8000 8501
+
+CMD ["sh", "-c", "cd /workspace/02_End_to_End_AI_Deployment && exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
