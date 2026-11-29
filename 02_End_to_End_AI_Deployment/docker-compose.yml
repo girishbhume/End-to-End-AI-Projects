@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: 02_End_to_End_AI_Deployment/Dockerfile
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    working_dir: /workspace/02_End_to_End_AI_Deployment/api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: 02_End_to_End_AI_Deployment/Dockerfile
+    command: streamlit run app_rebuilt.py --server.address 0.0.0.0 --server.port 8501
+    working_dir: /workspace/02_End_to_End_AI_Deployment/app
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000/predict
+      PYTHONPATH: /workspace/02_End_to_End_AI_Deployment
+    volumes:
+      - ./app/connecttel.db:/workspace/02_End_to_End_AI_Deployment/app/connecttel.db
+    depends_on:
+      - api
+    restart: unless-stopped

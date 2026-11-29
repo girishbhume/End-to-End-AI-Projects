@@ -15,4 +15,15 @@
 **/.env
 
 # Dataset
-**/data/*.csv
+
+# Local databases and backups
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite3
+**/*.bak
+# Notebook working and backup copies
+01_Predictive_Customer_Churn/notebooks/01_customer_churn_eda_backup.ipynb
+01_Predictive_Customer_Churn/notebooks/01_customer_churn_eda_repaired.ipynb
+01_Predictive_Customer_Churn/notebooks/01_customer_churn_eda_verified.ipynb
+01_Predictive_Customer_Churn/notebooks/01_customer_churn_eda_executed.ipynb

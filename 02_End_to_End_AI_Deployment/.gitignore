@@ -1,0 +1,39 @@
+﻿# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Test and cache files
+.pytest_cache/
+.mypy_cache/
+.streamlit/secrets.toml
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+ 
+# Local databases and backups 
+*.db 
+*.db-* 
+*.sqlite 
+*.sqlite3 
+*.bak
+ 
+# Old application backup versions 
+app_backup.py 
+app_new.py 
+app_new_theme_backup.py 
+app_rebuilt_before_*.py
