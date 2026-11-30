@@ -3,6 +3,7 @@ import os
 import hashlib
 import hmac
 import secrets
+from functools import lru_cache
 
 from datetime import datetime, timezone
 from sqlalchemy import (
@@ -16,17 +17,73 @@ from sqlalchemy import (
     Text
 )
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
-# Database location
+# Database configuration
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "connecttel.db")
 
-DATABASE_URL = f"sqlite:///{DB_PATH}"
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(BASE_DIR, "..", ".env"))
+
+
+def _resolve_database_url(database_url, is_render, db_path):
+    if not is_render:
+        return database_url or f"sqlite:///{db_path}"
+
+    if not database_url:
+        raise RuntimeError(
+            "DATABASE_URL must be set on Render."
+        )
+
+    try:
+        parsed_url = make_url(database_url)
+    except ArgumentError:
+        raise RuntimeError(
+            "DATABASE_URL must be a valid SQLAlchemy URL."
+        ) from None
+
+    if parsed_url.drivername.startswith("sqlite"):
+        raise RuntimeError(
+            "SQLite is not supported on Render; configure PostgreSQL."
+        )
+
+    if parsed_url.drivername != "postgresql+psycopg":
+        raise RuntimeError(
+            "Render DATABASE_URL must use the SQLAlchemy Psycopg 3 driver."
+        )
+
+    if parsed_url.query.get("sslmode") not in (
+        "require",
+        "verify-ca",
+        "verify-full",
+    ):
+        raise RuntimeError(
+            "Render DATABASE_URL must enable SSL with sslmode=require or stricter."
+        )
+
+    return database_url
+
+
+IS_RENDER = os.getenv("RENDER", "").strip().lower() == "true"
+DATABASE_URL = _resolve_database_url(
+    os.getenv("DATABASE_URL"),
+    IS_RENDER,
+    DB_PATH,
+)
+
+engine_kwargs = {"pool_pre_ping": True}
+
+if DATABASE_URL.startswith("sqlite"):
+    engine_kwargs["connect_args"] = {"check_same_thread": False}
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False}
+    **engine_kwargs
 )
+print(f"DB CHECK: RENDER={IS_RENDER}, DRIVER={engine.url.drivername}")
 
 SessionLocal = sessionmaker(
     autocommit=False,
@@ -35,8 +92,6 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
-
-
 # User accounts
 class User(Base):
     __tablename__ = "users"
@@ -88,6 +143,7 @@ class Prediction(Base):
 
 
 # Create database tables
+@lru_cache(maxsize=1)
 def init_db():
     Base.metadata.create_all(bind=engine)
 
