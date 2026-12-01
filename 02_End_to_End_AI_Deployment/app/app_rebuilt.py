@@ -79,6 +79,33 @@ else:
 # Light Mode only styling fixes (Dark Mode is intentionally untouched).
 if theme_mode == "Light Mode":
     light_mode_only_css = """
+/* Light Mode: keep selectbox values, suggestions, and menus readable */
+[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    background-color: #F0F9FF !important;
+    color: #111827 !important;
+    border-color: #38BDF8 !important;
+}
+
+[data-testid="stSelectbox"] [data-baseweb="select"] > div *,
+[data-testid="stSelectbox"] [data-baseweb="select"] input {
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+}
+
+[data-baseweb="popover"] [role="listbox"] {
+    background-color: #FFFFFF !important;
+}
+
+[data-baseweb="popover"] [role="option"] {
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+}
+
+[data-baseweb="popover"] [role="option"]:hover {
+    background-color: #F0F9FF !important;
+    color: #111827 !important;
+}
+
 /* Light Mode: Download PDF buttons readable (white bg, dark text,
    sky-blue border, sky-blue hover) */
 [data-testid="stDownloadButton"] button {
