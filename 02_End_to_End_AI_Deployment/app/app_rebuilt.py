@@ -1,6 +1,5 @@
-from pathlib import Path
+﻿from pathlib import Path
 import sys
-import os
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -13,6 +12,7 @@ if str(APP_DIR) not in sys.path:
 import streamlit as st
 import requests
 import json
+import os
 import pandas as pd
 import plotly.express as px
 import ast
@@ -29,24 +29,20 @@ from api.shap_service import (
     explain_customer
 )
 
-
-
 # ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
     page_title="ConnectTel AI",
-    page_icon="📊",
+    page_icon="ðŸ“Š",
     layout="wide"
 )
 
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/predict")
-
 # ---------------- DATABASE ----------------
 
 init_db()
 
 SessionLocal = sessionmaker(bind=engine)
-db = SessionLocal()
 
 
 # ---------------- THEME ----------------
@@ -80,6 +76,72 @@ else:
     button_text = "#FFFFFF"
 
 
+# Light Mode only styling fixes (Dark Mode is intentionally untouched).
+if theme_mode == "Light Mode":
+    light_mode_only_css = """
+/* Light Mode: Download PDF buttons readable (white bg, dark text,
+   sky-blue border, sky-blue hover) */
+[data-testid="stDownloadButton"] button {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    border: 1px solid #38BDF8 !important;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+[data-testid="stDownloadButton"] button * {
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+}
+
+[data-testid="stDownloadButton"] button svg,
+[data-testid="stDownloadButton"] button svg * {
+    fill: #111827 !important;
+}
+
+[data-testid="stDownloadButton"] button:hover {
+    background: #38BDF8 !important;
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+}
+
+[data-testid="stDownloadButton"] button:hover * {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+}
+
+[data-testid="stDownloadButton"] button:hover svg,
+[data-testid="stDownloadButton"] button:hover svg * {
+    fill: #000000 !important;
+}
+
+/* Light Mode: history table readability (white bg, dark text,
+   light-sky header, visible borders) */
+[data-testid="stTable"] {
+    background-color: #FFFFFF;
+    border: 1px solid #D6EAF5;
+    border-radius: 10px;
+}
+
+[data-testid="stTable"] table {
+    color: #111827;
+}
+
+[data-testid="stTable"] th {
+    background-color: #F0F9FF !important;
+    color: #111827 !important;
+    font-weight: 700;
+}
+
+[data-testid="stTable"] td {
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+}
+"""
+else:
+    light_mode_only_css = ""
+
 st.markdown(f"""
 <style>
 .stApp {{
@@ -101,35 +163,11 @@ st.markdown(f"""
     color: {text_color};
 }}
 
-[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] *,
-[data-testid="stSidebar"] [data-testid="stSelectbox"] input {{
-    color: {text_color} !important;
-    -webkit-text-fill-color: {text_color} !important;
-    opacity: 1 !important;
-}}
-
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [role="combobox"] {{
-    background-color: {input_bg} !important;
-}} 
-
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [role="combobox"] {{
-    background-color: {input_bg} !important;
-}}
-[data-testid="stSidebar"] * {{
-    color: {text_color};
-}}
-[data-testid="stSidebar"] [data-baseweb="select"] [role="combobox"],
-[data-testid="stSidebar"] [data-baseweb="select"] [role="combobox"] *,
-[data-testid="stSidebar"] [data-baseweb="select"] input {{
-    color: {text_color} !important;
-    -webkit-text-fill-color: {text_color} !important;
-    opacity: 1 !important;
-}}
-
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{
     color: {text_color};
     font-weight: 700;
 }}
+
 .stApp p, .stApp label {{
     color: {text_color};
 }}
@@ -181,20 +219,44 @@ st.markdown(f"""
 
 hr {{
     border-color: {border_color};
-}} /* Theme-aware top toolbar */
-header[data-testid="stHeader"],
-.stAppHeader,
-[data-testid="stToolbar"] {{
-    background-color: {bg_color} !important;
 }}
 
-[data-testid="stToolbar"] button,
-[data-testid="stToolbar"] a,
-[data-testid="stToolbar"] span,
-header[data-testid="stHeader"] button,
-header[data-testid="stHeader"] a {{
-    color: {text_color} !important;
+/* ---------- Website-wide cursor behaviour ---------- */
+.stApp {{
+    cursor: default;
 }}
+
+.stApp p, .stApp span, .stApp h1, .stApp h2, .stApp h3,
+.stApp h4, .stApp h5, .stApp h6, .stApp li, .stApp td,
+.stApp th, .stApp label {{
+    cursor: text;
+}}
+
+.stApp button, .stApp button *,
+.stApp a, .stApp a *,
+.stApp [role="button"], .stApp [role="button"] *,
+.stApp [role="tab"], .stApp [role="tab"] *,
+.stApp [role="option"], .stApp [role="option"] *,
+.stApp [role="radio"], .stApp [role="radio"] *,
+.stApp [role="combobox"],
+.stApp summary, .stApp summary *,
+.stApp input[type="checkbox"],
+.stApp input[type="radio"],
+.stApp select,
+.stApp [data-baseweb="select"],
+.stApp [data-baseweb="select"] * {{
+    cursor: pointer !important;
+}}
+
+.stApp input[type="text"],
+.stApp input[type="email"],
+.stApp input[type="password"],
+.stApp input[type="number"],
+.stApp textarea {{
+    cursor: text !important;
+}}
+
+{light_mode_only_css}
 </style>
 """, unsafe_allow_html=True)
 
@@ -207,8 +269,9 @@ if "authenticated" not in st.session_state:
 
 if not st.session_state.authenticated:
 
-    render_auth(db)
-    db.close()
+    with SessionLocal() as db:
+        render_auth(db)
+
     st.stop()
 
 
@@ -263,12 +326,13 @@ if st.sidebar.button("Logout", use_container_width=True):
 user_id = st.session_state.user_id
 
 # Only retrieve this user's predictions
-user_predictions = (
-    db.query(Prediction)
-    .filter(Prediction.user_id == user_id)
-    .order_by(Prediction.created_at.desc())
-    .all()
-)
+with SessionLocal() as db:
+    user_predictions = (
+        db.query(Prediction)
+        .filter(Prediction.user_id == user_id)
+        .order_by(Prediction.created_at.desc())
+        .all()
+    )
 
 
 def _safe_pdf_text(value):
@@ -402,15 +466,15 @@ if page == "Dashboard":
             with col4:
                 pdf_data = generate_prediction_pdf(prediction)
 
-                st.download_button(
-                    label="Download PDF",
-                    data=pdf_data,
-                    file_name=f"ConnectTel_Prediction_{prediction.id}.pdf",
-                    mime="application/pdf",
-                    key=f"recent_pdf_{prediction.id}",
-                    use_container_width=True
-                )
-
+                with st.container(key=f"dashboard_pdf_section_{prediction.id}"):
+                    st.download_button(
+                        label="Download PDF",
+                        data=pdf_data,
+                        file_name=f"ConnectTel_Prediction_{prediction.id}.pdf",
+                        mime="application/pdf",
+                        key=f"recent_pdf_{prediction.id}",
+                        use_container_width=True
+                    )
     else:
 
         st.info(
@@ -561,8 +625,9 @@ elif page == "Predict Churn":
                     customer_data=json.dumps(customer)
                 )
 
-                db.add(prediction)
-                db.commit()
+                with SessionLocal() as db:
+                    db.add(prediction)
+                    db.commit()
 
                 st.success("Prediction completed and saved successfully!")
 
@@ -605,7 +670,6 @@ elif page == "Predict Churn":
 
         except Exception as error:
 
-            db.rollback()
             st.error(f"Prediction could not be saved: {error}")
             # ---------------- ANALYTICS ----------------
 
@@ -707,11 +771,16 @@ elif page == "Prediction History":
 
         history_df = pd.DataFrame(history_data)
 
-        st.dataframe(
-            history_df,
-            use_container_width=True,
-            hide_index=True
-        )
+        if theme_mode == "Light Mode":
+            # Light Mode: HTML table with explicit light styling
+            # (st.dataframe canvas ignores the app's light theme CSS)
+            st.table(history_df.style.hide(axis="index"))
+        else:
+            st.dataframe(
+                history_df,
+                use_container_width=True,
+                hide_index=True
+            )
 
         st.divider()
 
@@ -905,7 +974,9 @@ elif page == "SHAP Model Insights":
         st.exception(exc)
     # ---------------- ABOUT MODEL ----------------
 
+
 elif page == "About Model":
+
 
     st.title("About ConnectTel AI")
 
@@ -930,7 +1001,7 @@ elif page == "About Model":
         "Frontend": "Streamlit",
         "Backend": "FastAPI",
         "Machine Learning": "Saved Churn Classification Model",
-        "Database": "SQLite with SQLAlchemy",
+        "Database": "Supabase PostgreSQL with SQLAlchemy",
         "Data Analysis": "Pandas",
         "Visualizations": "Plotly",
         "PDF Reports": "FPDF"
