@@ -47,127 +47,15 @@ SessionLocal = sessionmaker(bind=engine)
 
 # ---------------- THEME ----------------
 
-theme_mode = st.sidebar.selectbox(
-    "Appearance",
-    ["Light Mode", "Dark Mode"],
-    key="app_theme"
-)
-
 accent_color = "#38BDF8"
-
-if theme_mode == "Light Mode":
-    bg_color = "#FFFFFF"
-    text_color = "#111827"
-    sidebar_color = "#F1F7FB"
-    card_color = "#F0F9FF"
-    border_color = "#D6EAF5"
-    input_bg = "#FFFFFF"
-    button_bg = "#FFFFFF"
-    button_text = "#111827"
-
-else:
-    bg_color = "#000000"
-    text_color = "#FFFFFF"
-    sidebar_color = "#101010"
-    card_color = "#171717"
-    border_color = "#333333"
-    input_bg = "#171717"
-    button_bg = "#000000"
-    button_text = "#FFFFFF"
-
-
-# Light Mode only styling fixes (Dark Mode is intentionally untouched).
-if theme_mode == "Light Mode":
-    light_mode_only_css = """
-/* Light Mode: keep selectbox values, suggestions, and menus readable */
-[data-testid="stSelectbox"] [data-baseweb="select"] > div {
-    background-color: #F0F9FF !important;
-    color: #111827 !important;
-    border-color: #38BDF8 !important;
-}
-
-[data-testid="stSelectbox"] [data-baseweb="select"] > div *,
-[data-testid="stSelectbox"] [data-baseweb="select"] input {
-    color: #111827 !important;
-    -webkit-text-fill-color: #111827 !important;
-}
-
-[data-baseweb="popover"] [role="listbox"] {
-    background-color: #FFFFFF !important;
-}
-
-[data-baseweb="popover"] [role="option"] {
-    background-color: #FFFFFF !important;
-    color: #111827 !important;
-}
-
-[data-baseweb="popover"] [role="option"]:hover {
-    background-color: #F0F9FF !important;
-    color: #111827 !important;
-}
-
-/* Light Mode: Download PDF buttons readable (white bg, dark text,
-   sky-blue border, sky-blue hover) */
-[data-testid="stDownloadButton"] button {
-    background: #FFFFFF !important;
-    color: #111827 !important;
-    -webkit-text-fill-color: #111827 !important;
-    border: 1px solid #38BDF8 !important;
-    border-radius: 9px;
-    font-weight: 700;
-}
-
-[data-testid="stDownloadButton"] button * {
-    color: #111827 !important;
-    -webkit-text-fill-color: #111827 !important;
-}
-
-[data-testid="stDownloadButton"] button svg,
-[data-testid="stDownloadButton"] button svg * {
-    fill: #111827 !important;
-}
-
-[data-testid="stDownloadButton"] button:hover {
-    background: #38BDF8 !important;
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-}
-
-[data-testid="stDownloadButton"] button:hover * {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-}
-
-[data-testid="stDownloadButton"] button:hover svg,
-[data-testid="stDownloadButton"] button:hover svg * {
-    fill: #000000 !important;
-}
-
-/* Light Mode: history table readability (white bg, dark text,
-   light-sky header, visible borders) */
-[data-testid="stTable"] {
-    background-color: #FFFFFF;
-    border: 1px solid #D6EAF5;
-    border-radius: 10px;
-}
-
-[data-testid="stTable"] table {
-    color: #111827;
-}
-
-[data-testid="stTable"] th {
-    background-color: #F0F9FF !important;
-    color: #111827 !important;
-    font-weight: 700;
-}
-
-[data-testid="stTable"] td {
-    background-color: #FFFFFF !important;
-    color: #111827 !important;
-}
-"""
-else:
-    light_mode_only_css = ""
+bg_color = "#000000"
+text_color = "#FFFFFF"
+sidebar_color = "#101010"
+card_color = "#171717"
+border_color = "#333333"
+input_bg = "#171717"
+button_bg = "#000000"
+button_text = "#FFFFFF"
 
 st.markdown(f"""
 <style>
@@ -282,8 +170,6 @@ hr {{
 .stApp textarea {{
     cursor: text !important;
 }}
-
-{light_mode_only_css}
 </style>
 """, unsafe_allow_html=True)
 
@@ -798,16 +684,11 @@ elif page == "Prediction History":
 
         history_df = pd.DataFrame(history_data)
 
-        if theme_mode == "Light Mode":
-            # Light Mode: HTML table with explicit light styling
-            # (st.dataframe canvas ignores the app's light theme CSS)
-            st.table(history_df.style.hide(axis="index"))
-        else:
-            st.dataframe(
-                history_df,
-                use_container_width=True,
-                hide_index=True
-            )
+        st.dataframe(
+            history_df,
+            use_container_width=True,
+            hide_index=True
+        )
 
         st.divider()
 
