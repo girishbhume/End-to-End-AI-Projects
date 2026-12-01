@@ -17,7 +17,7 @@ import pandas as pd
 import plotly.express as px
 import ast
 
-from datetime import datetime
+from datetime import timedelta, timezone
 from io import BytesIO
 from fpdf import FPDF
 from sqlalchemy.orm import sessionmaker
@@ -43,6 +43,17 @@ API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/predict")
 init_db()
 
 SessionLocal = sessionmaker(bind=engine)
+
+PREDICTION_TIMEZONE = timezone(timedelta(hours=5, minutes=30))
+
+
+def format_prediction_datetime(value):
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+
+    return value.astimezone(PREDICTION_TIMEZONE).strftime(
+        "%Y-%m-%d %H:%M:%S IST"
+    )
 
 
 # ---------------- THEME ----------------
@@ -269,7 +280,11 @@ def generate_prediction_pdf(prediction):
     pdf.set_font("Arial", size=11)
 
     pdf.cell(0, 8, f"Prediction ID: {prediction.id}", ln=True)
-    pdf.cell(0, 8, f"Date: {prediction.created_at}", ln=True)
+    pdf.cell(
+        0, 8,
+        f"Date: {format_prediction_datetime(prediction.created_at)}",
+        ln=True
+    )
     pdf.cell(0, 8, f"Prediction: {prediction.churn_result}", ln=True)
 
     pdf.cell(
@@ -349,7 +364,7 @@ if page == "Dashboard":
         for prediction in user_predictions[:5]:
 
             recent_data.append({
-                "Date": str(prediction.created_at),
+                "Date": format_prediction_datetime(prediction.created_at),
                 "Customer ID": prediction.id,
                 "Prediction": prediction.churn_result,
                 "Probability": (
@@ -368,7 +383,7 @@ if page == "Dashboard":
 
             with col1:
                 st.write(f"**Prediction #{prediction.id}**")
-                st.caption(str(prediction.created_at))
+                st.caption(format_prediction_datetime(prediction.created_at))
 
             with col2:
                 st.write(prediction.churn_result)
@@ -674,7 +689,7 @@ elif page == "Prediction History":
 
             history_data.append({
                 "Prediction ID": p.id,
-                "Date": str(p.created_at),
+                "Date": format_prediction_datetime(p.created_at),
                 "Prediction": p.churn_result,
                 "Churn Probability": (
                     f"{p.churn_probability * 100:.2f}%"
@@ -704,7 +719,10 @@ elif page == "Prediction History":
             if p.id == selected_id
         )
 
-        st.write("**Prediction Date:**", selected_prediction.created_at)
+        st.write(
+            "**Prediction Date:**",
+            format_prediction_datetime(selected_prediction.created_at)
+        )
         st.write("**Result:**", selected_prediction.churn_result)
         st.write(
             "**Churn Probability:**",
